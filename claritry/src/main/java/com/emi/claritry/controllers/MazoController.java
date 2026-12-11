@@ -23,11 +23,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-
-
-@Controller 
-@RequiredArgsConstructor 
-@RequestMapping ("/mazos")
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/mazos")
 public class MazoController {
     private final MazoService mazoService;
 
@@ -47,9 +45,10 @@ public class MazoController {
     }
 
     @PostMapping
-    public String guardar(@Valid @ModelAttribute("mazo") MazoForm form, BindingResult result, Model model, RedirectAttributes flash){
+    public String guardar(@Valid @ModelAttribute("mazo") MazoForm form, BindingResult result, Model model,
+            RedirectAttributes flash) {
         mazoService.validar(form.getCartasIds()).forEach(e -> result.reject("mazo", e));
-        if(result.hasErrors()){
+        if (result.hasErrors()) {
             cargarDatosFormulario(model);
             return "formulario-mazo";
         }
@@ -61,52 +60,58 @@ public class MazoController {
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model, RedirectAttributes flash) {
         Mazo mazo = mazoService.obtener(id);
-        if(mazo.isPredefinido()){
+        if (mazo.isPredefinido()) {
             flash.addAttribute("error", "Los mazos predefinidos no pueden ser editados");
             return "redirect:/mazos";
         }
         model.addAttribute("mazo", mazoService.formDesde(mazo));
         model.addAttribute("mazoId", id);
         cargarDatosFormulario(model);
-        return "formulario-mazo";
+        return "/mazo";
+    }
+
+    @PostMapping("/{id}/duplicar")
+    public String duplicar(@PathVariable Long id, RedirectAttributes flash) {
+
+        mazoService.duplicar(id);
+        flash.addFlashAttribute("mensaje", "Mazo eliminado");
+
+        return "redirect:/mazos";
     }
 
     @PostMapping("/{id}")
-    public String actualizar(@PathVariable Long id, @Valid @ModelAttribute("mazo") MazoForm form, BindingResult result, Model model, RedirectAttributes flash) {
+    public String actualizar(@PathVariable Long id, @Valid @ModelAttribute("mazo") MazoForm form, BindingResult result,
+            Model model, RedirectAttributes flash) {
         mazoService.validar(form.getCartasIds()).forEach(e -> result.reject("mazo", e));
-        if(result.hasErrors()){
+        if (result.hasErrors()) {
             model.addAttribute("mazoId", id);
             cargarDatosFormulario(model);
             return "formulario-mazo";
         }
-        try{
+        try {
             mazoService.editar(id, form);
             flash.addFlashAttribute("mensaje", "El mazo ha sido actualizado");
-        } catch (OperacionNoPermitidaException e){
+        } catch (OperacionNoPermitidaException e) {
             flash.addFlashAttribute("error", e.getMessage());
         }
-        
+
         return "redirect:/mazos";
     }
 
     @PostMapping("/{id}/borrar")
     public String borrar(@PathVariable Long id, RedirectAttributes flash) {
-        try{
+        try {
             mazoService.borrar(id);
             flash.addFlashAttribute("mensaje", "Mazo eliminado");
-        } catch (OperacionNoPermitidaException e){
+        } catch (OperacionNoPermitidaException e) {
             flash.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/mazos";
     }
 
-    private void cargarDatosFormulario(Model model){
+    private void cargarDatosFormulario(Model model) {
         model.addAttribute("cartas", mazoService.cartasDisponibles());
         model.addAttribute("tipos", Tipo.values());
     }
-    
-    
-    
-    
-    
+
 }

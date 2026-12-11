@@ -1,5 +1,6 @@
 package com.emi.claritry.services;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -75,6 +76,19 @@ public class MazoService {
         mazo.setNombre(form.getNombre().trim());
         mazo.setPredefinido(false);
         mazo.setCartas(new HashSet<>(cartaRepo.findAllById(form.getCartasIds())));
+        mazo.setFecha(LocalDate.now());
+        return mazoRepo.save(mazo);
+    }
+
+    @Transactional 
+    public Mazo duplicar(long id){
+        Mazo mazoOg = obtener(id);
+        Mazo mazo = new Mazo();
+        mazo.setNombre("Copia de " + mazoOg.getNombre().trim());
+        mazo.setPredefinido(false);
+        Set<Carta> cartasCopy = new HashSet<>(mazo.getCartas());
+        mazo.setCartas(cartasCopy);
+        mazo.setFecha(LocalDate.now());
         return mazoRepo.save(mazo);
     }
 

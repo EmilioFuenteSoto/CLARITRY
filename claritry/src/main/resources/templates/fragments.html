@@ -17,6 +17,7 @@
   <ul class="lomo" aria-hidden="true">
     <li th:each="c : ${m.cartas}" th:class="${c.tipo.claseCss}" th:title="${c.nombre}"></li>
   </ul>
+  <ul th:text="${m.fecha}"></ul>
   <ul class="recuento-elementos">
     <li th:each="t : ${tipos}">
       <span class="elemento" th:classappend="${t.claseCss}" th:text="${m.contarTipo(t)} + ' ' + ${t.etiqueta}">2 Piedra</span>
@@ -33,6 +34,10 @@
   <div class="mazo-pie">
     <th:block th:if="${propio}">
       <a class="boton boton-peq" th:href="@{/mazos/{id}/editar(id=${m.id})}">Editar</a>
+       <form th:action="@{/mazos/{id}/duplicar(id=${m.id})}" method="post" onsubmit="return confirm('Duplicar este mazo?');">
+        <button class="boton boton-peq boton-peligro" type="submit">Duplicar</button>
+      </form>
+      
       <form th:action="@{/mazos/{id}/borrar(id=${m.id})}" method="post" onsubmit="return confirm('¿Eliminar este mazo?');">
         <button class="boton boton-peq boton-peligro" type="submit">Eliminar</button>
       </form>

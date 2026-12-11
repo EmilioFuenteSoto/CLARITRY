@@ -1,5 +1,6 @@
 package com.emi.claritry.entities;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -37,6 +38,8 @@ public class Mazo {
 
     @Column(nullable = false)
     private boolean predefinido;
+
+    private LocalDate fecha;
 
     @ManyToMany
     @JoinTable(name = "mazo_carta",
