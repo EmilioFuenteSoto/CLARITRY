@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Historial')}"></head>
+<body>
+  <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+  <header th:replace="~{fragments :: cabecera('historial')}"></header>
+
+    <main id="contenido">
+    <div class="contenedor">
+      <div class="encabezado">
+        <div>
+          <h1>Historial</h1>
+          <p>Partidas terminadas, de la más reciente a la más antigua. Las abandonadas no se guardan.</p>
+        </div>
+        <div class="encabezado-acciones">
+          <a class="boton boton-principal" th:href="@{/partida/nueva}">Nueva partida</a>
+        </div>
+      </div>
+
+      <section class="zona" style="margin-bottom: 36px;" aria-labelledby="titulo-filtro">
+        <div class="zona-titulo">
+          <h2 id="titulo-filtro">Tipo de partida</h2>
+        </div>
+        <nav class="filtro" aria-label="Filtrar partidas por tipo">
+          <a th:href="@{/historial}" th:classappend="${rondas == null} ? 'es-actual'">Todas</a>
+          <a th:href="@{/historial(rondas=3)}" th:classappend="${rondas == 3} ? 'es-actual'">Corta · 3 rondas</a>
+          <a th:href="@{/historial(rondas=5)}" th:classappend="${rondas == 5} ? 'es-actual'">Normal · 5 rondas</a>
+          <a th:href="@{/historial(rondas=7)}" th:classappend="${rondas == 7} ? 'es-actual'">Larga · 7 rondas</a>
+        </nav>
+      </section>
+
+      <div class="tablero tabla-contenedor" th:unless="${#lists.isEmpty(partidas)}">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Jugador</th>
+              <th scope="col">Su mazo</th>
+              <th scope="col">Mazo rival</th>
+              <th scope="col">Tipo</th>
+              <th scope="col" class="num">Marcador</th>
+              <th scope="col" class="num">Empates</th>
+              <th scope="col">Resultado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p : ${partidas}">
+              <td><time th:datetime="${p.fecha}" th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy, HH:mm')}">01/12/2026, 10:00</time></td>
+              <td><strong th:text="${p.alias}">Alias</strong></td>
+              <td th:text="${p.nombreMazoJugador}">Su mazo</td>
+              <td th:text="${p.nombreMazoRival}">Mazo rival</td>
+              <td th:text="${p.numRondas} + ' rondas'">5 rondas</td>
+              <td class="num"><span class="cifra" th:text="${p.rondasGanadas} + ' – ' + ${p.rondasPerdidas}">3 – 1</span></td>
+              <td class="num" th:text="${p.empates}">1</td>
+              <td><span class="etiqueta" th:classappend="${p.resultado.claseCss}" th:text="${p.resultado.etiqueta}">Victoria</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="estado-vacio" th:if="${#lists.isEmpty(partidas)}">
+        <h3>No hay partidas que mostrar</h3>
+        <p>Prueba otro tipo de partida o empieza una nueva. Las partidas abandonadas no se guardan.</p>
+        <a class="boton boton-principal" th:href="@{/partida/nueva}">Nueva partida</a>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

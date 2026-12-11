@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nueva carta')}"></head>
+<body>
+  <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+  <header th:replace="~{fragments :: cabecera('cartas')}"></header>
+
+  <main id="contenido">
+    <div class="contenedor">
+      <div class="encabezado">
+        <div>
+          <ol class="migas">
+            <li><a th:href="@{/cartas}">Cartas</a></li>
+            <li aria-current="page" th:text="${cartaId == null} ? 'Nueva carta' : 'Editar carta'">Nueva carta</li>
+          </ol>
+          <h1 th:text="${cartaId == null} ? 'Nueva carta' : 'Editar carta'">Nueva carta</h1>
+        </div>
+      </div>
+
+      <div class="formulario-con-lateral">
+        <section class="tablero" aria-label="Datos de la carta">
+
+          <form th:action="${cartaId == null} ? @{/cartas} : @{/cartas/{id}(id=${cartaId})}" th:object="${carta}" method="post"
+                enctype="multipart/form-data" novalidate>
+
+            <!-- Aviso general: solo si hay algún error en el formulario -->
+            <div class="aviso aviso-error" role="alert" th:if="${#fields.hasAnyErrors()}">
+              <strong>Revisa los campos marcados</strong>
+              <p>Hay datos que no son válidos.</p>
+            </div>
+
+            <div class="campos-dos">
+              <div class="campo-grupo">
+                <label for="nombre">Nombre</label>
+                <!-- th:field="*{nombre}" escribe id="nombre" name="nombre" value="(lo que había)" -->
+                <input class="campo" type="text" maxlength="60" th:field="*{nombre}"
+                       th:classappend="${#fields.hasErrors('nombre')} ? 'es-invalido'"
+                       th:attr="aria-invalid=${#fields.hasErrors('nombre')} ? 'true' : null">
+                <p class="ayuda">Debe ser único.</p>
+                <!-- th:errors escribe el/los mensajes de error de ese campo -->
+                <p class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</p>
+              </div>
+
+              <div class="campo-grupo">
+                <label for="tipo">Tipo</label>
+                <!-- En un select, th:field marca como "selected" la opción que coincide con carta.tipo -->
+                <select class="campo" th:field="*{tipo}"
+                        th:classappend="${#fields.hasErrors('tipo')} ? 'es-invalido'"
+                        th:attr="aria-invalid=${#fields.hasErrors('tipo')} ? 'true' : null">
+                  <option value="">Selecciona un tipo</option>
+                  <!-- value = nombre del enum (PIEDRA...) ; texto = etiqueta (Piedra...) -->
+                  <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Piedra</option>
+                </select>
+                <p class="error-campo" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</p>
+              </div>
+            </div>
+
+            <div class="campo-grupo">
+              <label for="valor">Valor de acción</label>
+              <input class="campo" type="number" min="1" max="10" step="1" th:field="*{valor}"
+                     th:classappend="${#fields.hasErrors('valor')} ? 'es-invalido'"
+                     th:attr="aria-invalid=${#fields.hasErrors('valor')} ? 'true' : null">
+              <p class="ayuda">Entre 1 y 10. Tijera: daño · Papel: curación · Piedra: mitad y mitad.</p>
+              <p class="error-campo" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}">Error</p>
+            </div>
+
+            <div class="campo-grupo">
+              <label for="imagenArchivo">Imagen</label>
+              <!-- Un input file no puede "recordar" el archivo: por eso no lleva th:field -->
+              <input class="campo" id="imagenArchivo" name="imagenArchivo" type="file"
+                     accept="image/jpeg,image/png,.jpg,.jpeg,.png">
+              <p class="ayuda">Opcional (JPG o PNG, máximo 1 MB). Si no subes ninguna, se usará la imagen predeterminada del tipo.</p>
+              <p class = "error-campo" th:if="${#fields.hasErrors('imagenArchivo')}" th:errors="*{imagenArchivo}">Error</p>
+            </div>
+
+            <div class="form-acciones">
+              <a class="boton" th:href="@{/cartas}">Cancelar</a>
+              <button class="boton boton-principal" type="submit">Guardar carta</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="tablero lateral" aria-labelledby="titulo-lateral">
+          <h2 id="titulo-lateral">Imágenes predeterminadas</h2>
+          <p class="ayuda">Si no subes una imagen, se asignará una de estas según el tipo:</p>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px;">
+            <figure style="margin:0;text-align:center;" th:each="t : ${tipos}">
+              <img th:src="@{${t.imagenDefecto}}" th:alt="|Imagen predeterminada de ${t.etiqueta}|"
+                   style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;">
+              <figcaption th:text="${t.etiqueta}">Piedra</figcaption>
+            </figure>
+          </div>
+          <ul>
+            <li>El coste lo calcula el servidor.</li>
+            <li>No se pueden modificar cartas que pertenezcan a algún mazo.</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

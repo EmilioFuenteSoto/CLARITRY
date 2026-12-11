@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Resultado')}"></head>
+<body>
+  <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+  <header th:replace="~{fragments :: cabecera('jugar')}"></header>
+
+    <main id="contenido">
+    <div class="contenedor">
+      <section class="tablero resultado" th:classappend="${p.claseResultado}" aria-labelledby="titulo-resultado">
+        <h1 id="titulo-resultado" class="resultado-banda"
+            th:text="${p.resultadoFinal.name() == 'VICTORIA'} ? '¡Victoria!' : ${p.resultadoFinal.etiqueta}">¡Victoria!</h1>
+        <p th:text="${p.alias} + ' gana ' + ${p.ganadas} + ' rondas y el rival ' + ${p.perdidas} + '. La partida de ' + ${p.numRondas} + ' rondas ha terminado.'">Resumen</p>
+        <div class="marcador-final">
+          <div><span th:text="${p.alias}">Alias</span><strong th:text="${p.ganadas}">0</strong></div>
+          <strong class="marcador-separador" aria-hidden="true">–</strong>
+          <div><span>Rival</span><strong th:text="${p.perdidas}">0</strong></div>
+        </div>
+        <dl class="datos">
+          <dt>Tipo de partida</dt><dd th:text="${p.numRondas} + ' rondas'">5 rondas</dd>
+          <dt>Rondas empatadas</dt><dd th:text="${p.empates}">0</dd>
+          <dt>Tu mazo</dt><dd th:text="${p.jugador.nombreMazo}">Tu mazo</dd>
+          <dt>Mazo rival</dt><dd th:text="${p.rival.nombreMazo}">Mazo rival</dd>
+        </dl>
+        <div class="resultado-acciones">
+          <a class="boton boton-principal" th:href="@{/partida/nueva}">Jugar otra vez</a>
+          <a class="boton" th:href="@{/historial}">Ver historial</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

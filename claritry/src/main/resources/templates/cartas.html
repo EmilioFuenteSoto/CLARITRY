@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Cartas')}"></head>
+<body>
+  <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+  <header th:replace="~{fragments :: cabecera('cartas')}"></header>
+
+  <main id="contenido">
+    <div class="contenedor">
+      <div class="encabezado">
+        <div>
+          <h1>Cartas</h1>
+          <p>Las cartas disponibles para construir mazos. Solo se pueden editar o eliminar las que no pertenecen a ningún mazo.</p>
+        </div>
+        <div class="encabezado-acciones">
+          <a class="boton boton-principal" th:href="@{/cartas/nueva}">Nueva carta</a>
+        </div>
+      </div>
+
+      <!-- Mensajes del servidor. th:if: el bloque solo se pinta si hay mensaje (flash del redirect). -->
+      <div class="aviso aviso-exito" role="status" th:if="${mensaje}">
+        <strong>Hecho</strong>
+        <p th:text="${mensaje}">Texto de confirmación.</p>
+      </div>
+      <div class="aviso aviso-error" role="alert" th:if="${error}">
+        <strong>No se ha podido completar la operación</strong>
+        <p th:text="${error}">Texto del error.</p>
+      </div>
+
+      <div class="barra-catalogo">
+        <!-- Filtro: cada enlace es un GET con ?tipo=... ; el activo lleva es-actual. -->
+        <nav class="filtro" aria-label="Filtrar por tipo">
+          <a th:href="@{/cartas}"
+             th:classappend="${tipoActual == null} ? 'es-actual'"
+             th:attr="aria-current=${tipoActual == null} ? 'page' : null">Todas</a>
+          <a th:each="t : ${tipos}"
+             th:href="@{/cartas(tipo=${t})}"
+             th:classappend="${t == tipoActual} ? 'es-actual'"
+             th:attr="aria-current=${t == tipoActual} ? 'page' : null">
+            <span class="elemento" th:classappend="${t.claseCss}" th:text="${t.etiqueta}">Piedra</span>
+          </a>
+        </nav>
+        <span class="recuento" th:text="|Mostrando ${#lists.size(cartas)} de ${total} cartas|">Mostrando 6 de 18 cartas</span>
+      </div>
+
+      <p th:if="${#lists.isEmpty(cartas)}">No hay cartas de este tipo todavía.</p>
+
+      <div class="rejilla-cartas">
+        <!-- th:each repite este div una vez por carta -->
+        <div class="ficha" th:each="c : ${cartas}">
+          <article th:replace="~{fragments :: carta(${c})}"></article>
+
+          <div class="ficha-acciones">
+            <!-- enUso es un Set<Long> con los id de las cartas que están en algún mazo -->
+            <span class="ficha-bloqueo" th:if="${enUso.contains(c.id)}">🔒 En uso en un mazo</span>
+
+            <!-- th:block no genera ninguna etiqueta: solo agrupa para aplicar el th:unless a ambos -->
+            <th:block th:unless="${enUso.contains(c.id)}">
+              <a class="boton boton-peq" th:href="@{/cartas/{id}/editar(id=${c.id})}">Editar</a>
+              <form th:action="@{/cartas/{id}/borrar(id=${c.id})}" method="post"
+                    onsubmit="return confirm('¿Eliminar esta carta?');">
+                <button class="boton boton-peq boton-peligro" type="submit">Eliminar</button>
+              </form>
+            </th:block>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

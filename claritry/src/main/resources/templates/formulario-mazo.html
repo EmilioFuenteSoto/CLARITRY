@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nuevo mazo')}"></head>
+<body>
+  <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+  <header th:replace="~{fragments :: cabecera('mazos')}"></header>
+
+   <main id="contenido">
+    <div class="contenedor">
+      <div class="encabezado">
+        <div>
+          <ol class="migas">
+            <li><a th:href="@{/mazos}">Mazos</a></li>
+            <li aria-current="page" th:text="${mazoId == null} ? 'Nuevo mazo' : 'Editar mazo'">Nuevo mazo</li>
+          </ol>
+          <h1 th:text="${mazoId == null} ? 'Nuevo mazo' : 'Editar mazo'">Nuevo mazo</h1>
+        </div>
+      </div>
+
+      <div class="formulario-con-lateral">
+        <section class="tablero" aria-label="Composición del mazo">
+          <form th:action="${mazoId == null} ? @{/mazos} : @{/mazos/{id}(id=${mazoId})}"
+                th:object="${mazo}" method="post" novalidate>
+
+            <!-- Errores globales: las reglas del mazo que no se cumplen -->
+            <div class="aviso aviso-error" role="alert" th:if="${#fields.hasGlobalErrors()}">
+              <strong>No se ha podido guardar el mazo</strong>
+              <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error</p>
+            </div>
+
+            <div class="campo-grupo">
+              <label for="nombre">Nombre del mazo</label>
+              <input class="campo" type="text" maxlength="60" th:field="*{nombre}"
+                     th:classappend="${#fields.hasErrors('nombre')} ? 'es-invalido'">
+              <p class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</p>
+            </div>
+
+            <fieldset class="seleccion" th:classappend="${#fields.hasGlobalErrors()} ? 'es-invalido'">
+              <legend>Elige tus cartas</legend>
+              <p class="ayuda">Marca exactamente ocho cartas distintas, con un máximo de 100 puntos y al menos dos de cada tipo.</p>
+              <div class="lista-opciones">
+                <label class="opcion" th:each="c : ${cartas}" th:classappend="${c.tipo.claseCss}">
+                  <!-- th:field + th:value: marca la casilla si el id ya está en cartasIds -->
+                  <input type="checkbox" th:field="*{cartasIds}" th:value="${c.id}">
+                  <span class="opcion-nombre">
+                    <img class="opcion-miniatura" th:src="@{${c.imagenMostrar}}" alt="" width="58" height="44" loading="lazy">
+                    <span th:text="${c.nombre}">Nombre</span>
+                  </span>
+                  <span class="opcion-datos" th:text="${c.tipo.etiqueta} + ' · valor ' + ${c.valor}">Tipo</span>
+                  <span class="opcion-coste"><span class="solo-lectores">Coste </span><span th:text="${c.coste}">10</span></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="form-acciones">
+              <a class="boton" th:href="@{/mazos}">Cancelar</a>
+              <button class="boton boton-principal" type="submit">Guardar mazo</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="tablero lateral" aria-labelledby="titulo-reglas">
+          <h2 id="titulo-reglas">Reglas del mazo</h2>
+          <ul class="reglas">
+            <li>Cartas distintas <strong>8</strong></li>
+            <li>Coste máximo <strong>100</strong></li>
+            <li th:each="t : ${tipos}"><span class="elemento" th:classappend="${t.claseCss}" th:text="${t.etiqueta}">Piedra</span> <strong>2 o más</strong></li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

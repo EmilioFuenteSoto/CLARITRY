@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Reglas')}"></head>
+<body>
+  <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+  <header th:replace="~{fragments :: cabecera('reglas')}"></header>
+
+    <main id="contenido">
+    <div class="contenedor">
+      <div class="encabezado">
+        <div>
+          <h1>Reglas y aclaraciones</h1>
+          <p>Cómo se construye un mazo, cómo se resuelve cada enfrentamiento y cómo se gana una partida.</p>
+        </div>
+      </div>
+
+      <section class="seccion">
+        <div class="resumen-reglas">
+          <div class="tablero">
+            <h2>Las cartas</h2>
+            <ul>
+              <li>Cada carta es de un tipo: <span class="elemento es-piedra">Piedra</span>, <span class="elemento es-papel">Papel</span> o <span class="elemento es-tijera">Tijera</span>, y tiene un <strong>valor de acción</strong> de 1 a 10.</li>
+              <li><strong>Tijera</strong> hace tanto daño como su valor.</li>
+              <li><strong>Papel</strong> cura a su dueño tanto como su valor.</li>
+              <li><strong>Piedra</strong> hace la mitad de su valor en daño y la otra mitad en curación.</li>
+              <li>El coste de una carta es su valor x 2.</li>
+            </ul>
+          </div>
+          <div class="tablero">
+            <h2>Un mazo válido</h2>
+            <ul>
+              <li>Ocho cartas distintas.</li>
+              <li>Coste total de 100 puntos como máximo.</li>
+              <li>Al menos dos cartas de cada tipo.</li>
+              <li>Una carta puede estar en varios mazos, pero solo una vez en cada uno.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion">
+        <div class="resumen-reglas">
+          <div class="tablero">
+            <h2>Un enfrentamiento</h2>
+            <ul>
+              <li>Piedra gana a Tijera, Tijera gana a Papel y Papel gana a Piedra. Solo actúa la carta ganadora.</li>
+              <li>Si las dos cartas son del mismo tipo, las dos actúan a la mitad de su valor.</li>
+              <li>Primero se aplican las curaciones y después los daños.</li>
+              <li>La vida máxima es 20. Si una curación la supera, cada punto sobrante se convierte en daño al rival.</li>
+            </ul>
+          </div>
+          <div class="tablero">
+            <h2>Rondas y partida</h2>
+            <ul>
+              <li>Cada ronda empieza con 20 de vida para los dos.</li>
+              <li>Recibes 3 cartas al azar y eliges el orden en que van boca abajo. El ordenador coloca 3 de las suyas al azar. Se giran una a una: 1.ª contra 1.ª, 2.ª contra 2.ª y 3.ª contra 3.ª.</li>
+              <li>Gana la ronda quien deja al otro a 0. Si los dos llegan a 0 a la vez, empate. Si nadie llega a 0, gana quien tenga más vida; con la misma vida, empate.</li>
+              <li>Las cartas jugadas se descartan. Cuando un mazo se queda sin cartas, los descartes se barajan y vuelven a él.</li>
+              <li>La partida dura 3, 5 o 7 rondas. Gana quien gane más rondas; las empatadas no suman a nadie. Con las mismas rondas ganadas, empate.</li>
+              <li>Si abandonas una partida, no se guarda en el historial.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

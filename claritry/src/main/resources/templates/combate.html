@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Combate')}"></head>
+<body class="pantalla-combate">
+<a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+<header th:replace="~{fragments :: cabecera('jugar')}"></header>
+<main id="contenido">
+  <div class="contenedor">
+    <div class="encabezado">
+      <div>
+        <h1 th:text="'Ronda ' + ${p.rondaActual} + ' de ' + ${p.numRondas}">Ronda 1 de 5</h1>
+        <p>Ordena tus tres cartas boca abajo. Se girarán una a una contra las del rival.</p>
+      </div>
+    </div>
+
+    <div class="aviso aviso-error" role="alert" th:if="${error}">
+      <strong>Jugada no válida</strong><p th:text="${error}">Texto</p>
+    </div>
+
+    <!-- Marcador -->
+    <section aria-label="Marcador" class="tablero marcador-partida">
+      <div class="contrincante">
+        <strong th:text="${p.alias}">Alias</strong>
+        <span th:text="${p.jugador.nombreMazo}">Tu mazo</span>
+      </div>
+      <div class="marcador">
+        <span th:text="${p.ganadas}">0</span><span aria-hidden="true" class="marcador-separador">–</span><span th:text="${p.perdidas}">0</span>
+      </div>
+      <div class="contrincante contrincante-derecha">
+        <strong>Rival</strong>
+        <span th:text="${p.rival.nombreMazo}">Mazo rival</span>
+      </div>
+      <ol aria-label="Rondas" class="rondas">
+        <li class="ronda" th:each="i : ${#numbers.sequence(1, p.numRondas)}"
+            th:classappend="${p.claseRonda(i)}" th:text="${i}">1</li>
+      </ol>
+    </section>
+
+    <div class="area-combate" id="zona-juego">
+      <!-- Tu mano y el formulario para ordenarla -->
+      <section aria-labelledby="titulo-mano" class="zona zona-mano">
+        <div class="zona-titulo">
+          <h2 id="titulo-mano">Tu mano</h2>
+          <p th:text="${#lists.size(p.jugador.mazo)} + ' en el mazo · ' + ${#lists.size(p.jugador.descartes)} + ' descartadas'">5 en el mazo</p>
+        </div>
+        <div class="rejilla-mano">
+          <th:block th:each="c : ${p.jugador.mano}">
+            <article th:replace="~{fragments :: carta(${c})}"></article>
+          </th:block>
+        </div>
+        <form th:action="@{/partida/jugar}" method="post">
+          <!-- El número de ronda evita que se procese dos veces (F5, doble clic) -->
+          <input type="hidden" name="ronda" th:value="${p.rondaActual}">
+          <div class="campo-grupo" th:each="pos : ${#numbers.sequence(0, 2)}">
+            <label th:for="'orden' + ${pos}" th:text="'Posición ' + ${pos + 1}">Posición 1</label>
+            <select class="campo" name="orden" th:id="'orden' + ${pos}">
+              <option th:each="c, st : ${p.jugador.mano}" th:value="${c.id}"
+                      th:text="${c.nombre} + ' · ' + ${c.tipo.etiqueta} + ' ' + ${c.valor}"
+                      th:selected="${st.index == pos}">Carta</option>
+            </select>
+          </div>
+          <button class="boton boton-principal boton-ancho" type="submit">Girar las cartas</button>
+        </form>
+      </section>
+
+      <!-- Lo que pasó en la ronda anterior -->
+      <section aria-labelledby="titulo-anterior" class="zona zona-resumen-ronda" th:with="r=${p.ultimaRonda}">
+        <div class="zona-titulo">
+          <h2 id="titulo-anterior" th:text="${r == null} ? 'Aún no hay rondas' : 'Última ronda · ' + ${r.numero}">Última ronda</h2>
+          <span class="etiqueta" th:if="${r != null}" th:classappend="${r.resultado.claseCss}" th:text="${r.resultado.etiqueta}">Victoria</span>
+        </div>
+        <p th:if="${r == null}">Cuando juegues la primera ronda verás aquí cada enfrentamiento y por qué ha terminado así.</p>
+        <th:block th:if="${r != null}">
+          <div class="ronda-anterior" th:each="e, st : ${r.enfrentamientos}">
+            <div>
+              <article th:replace="~{fragments :: carta(${e.cartaJugador})}"></article>
+              <p class="dano" th:text="'Tu vida: ' + ${e.textoVidaJugador}">Tu vida</p>
+            </div>
+            <span aria-hidden="true" class="versus">VS</span>
+            <div>
+              <article th:replace="~{fragments :: carta(${e.cartaRival})}"></article>
+              <p class="dano" th:text="'Rival: ' + ${e.textoVidaRival}">Rival</p>
+            </div>
+            <div class="tablero calculo">
+              <h3 th:text="'Enfrentamiento ' + ${st.count}">Enfrentamiento 1</h3>
+              <p th:text="${e.explicacion}" style="white-space: pre-line;">Explicación</p>
+            </div>
+          </div>
+          <div class="tablero calculo">
+            <h3>Resolución de la ronda</h3>
+            <p><strong th:text="${r.explicacion}">Resultado</strong></p>
+          </div>
+        </th:block>
+      </section>
+    </div>
+
+    <div class="partida-pie">
+      <span>Las cartas jugadas se descartan. Cuando tu mazo se vacía, los descartes se barajan y vuelven a él.</span>
+      <form th:action="@{/partida/abandonar}" method="post" onsubmit="return confirm('¿Abandonar? La partida no se guardará.');">
+        <button class="boton" type="submit">Abandonar partida</button>
+      </form>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

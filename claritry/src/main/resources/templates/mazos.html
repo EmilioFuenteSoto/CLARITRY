@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mazos')}"></head>
+<body>
+  <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+  <header th:replace="~{fragments :: cabecera('mazos')}"></header>
+
+    <main id="contenido">
+    <div class="contenedor">
+      <div class="encabezado">
+        <div>
+          <h1>Mazos</h1>
+          <p>Los tres mazos predeterminados y los que has creado. Para jugar necesitas al menos un mazo propio.</p>
+        </div>
+        <div class="encabezado-acciones">
+          <a class="boton boton-principal" th:href="@{/mazos/nuevo}">Nuevo mazo</a>
+        </div>
+      </div>
+
+      <div class="aviso aviso-exito" role="status" th:if="${mensaje}">
+        <strong>Hecho</strong><p th:text="${mensaje}">Texto</p>
+      </div>
+      <div class="aviso aviso-error" role="alert" th:if="${error}">
+        <strong>Operación no permitida</strong><p th:text="${error}">Texto</p>
+      </div>
+
+      <ul class="reglas-mesa" aria-label="Reglas de construcción">
+        <li><strong>8</strong>cartas distintas</li>
+        <li><strong>100</strong>puntos como máximo</li>
+        <li><strong>2+</strong>cartas de cada tipo</li>
+      </ul>
+
+      <section class="seccion" aria-labelledby="titulo-personales">
+        <div class="seccion-titulo"><h2 id="titulo-personales">Tus mazos</h2></div>
+        <div class="lista-mazos" th:unless="${#lists.isEmpty(propios)}">
+          <th:block th:each="m : ${propios}">
+            <article th:replace="~{fragments :: mazo(${m}, true)}"></article>
+          </th:block>
+        </div>
+        <div class="estado-vacio" th:if="${#lists.isEmpty(propios)}">
+          <h3>Todavía no tienes mazos</h3>
+          <p>Crea uno para poder empezar una partida.</p>
+          <a class="boton boton-principal" th:href="@{/mazos/nuevo}">Nuevo mazo</a>
+        </div>
+      </section>
+
+      <section class="seccion" aria-labelledby="titulo-ordenador">
+        <div class="seccion-titulo">
+          <h2 id="titulo-ordenador">Mazos del ordenador</h2>
+          <p>En cada partida el ordenador usa uno de ellos, elegido al azar.</p>
+        </div>
+        <div class="lista-mazos">
+          <th:block th:each="m : ${delOrdenador}">
+            <article th:replace="~{fragments :: mazo(${m}, false)}"></article>
+          </th:block>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>
